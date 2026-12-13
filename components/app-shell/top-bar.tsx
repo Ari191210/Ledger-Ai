@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { Search, LogOut, Volume2, VolumeX } from "lucide-react";
 import { isSoundOn, setSoundOn, playClick } from "@/lib/sound";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { FeedbackButton } from "@/components/feedback/feedback-button";
 
 /** Layout effect on the client, plain effect on the server, so the pre-paint
  *  read below does not trip React's SSR warning. */
@@ -55,6 +56,7 @@ export function TopBar({
 
         <span className="mx-1 h-4 w-px bg-border" />
 
+        <FeedbackButton />
         <ThemeToggle />
         <button
           onClick={() => {

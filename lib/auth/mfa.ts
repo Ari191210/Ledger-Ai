@@ -14,7 +14,7 @@
  */
 
 /** Pages and APIs that need the code once two-factor is on. */
-export const MFA_GUARDED = ["/dashboard", "/tools", "/score", "/settings", "/onboard", "/api"];
+export const MFA_GUARDED = ["/dashboard", "/tools", "/score", "/settings", "/onboard", "/admin", "/api"];
 
 /** Sign-in methods (the JWT's `amr`) that have already proven the inbox. An
  *  allow-list on purpose: a method this does not know about still asks. */

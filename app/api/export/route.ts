@@ -25,6 +25,8 @@ const TABLES = [
   // Added 0018 and missed here until lib/rls-policy-audit.test.ts went looking.
   // The list drifted a third time; the test is now what stops a fourth.
   "mistake_reviews",
+  // 0023. Messages sent from the feedback button.
+  "feedback",
 ] as const;
 
 export async function GET() {
