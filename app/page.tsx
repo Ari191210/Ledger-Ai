@@ -192,7 +192,7 @@ export default function LandingPage() {
             Stop guessing how prepared you are.
           </h2>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/login" size="lg">
+            <ButtonLink href="/login?mode=signup" size="lg">
               Start your ledger <ArrowRight size={15} />
             </ButtonLink>
             <ButtonLink href="/sample" size="lg" variant="secondary">

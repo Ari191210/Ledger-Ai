@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { resendConsent } from "@/app/onboard/consent/actions";
@@ -17,7 +17,7 @@ const HEADLINE: Record<ConsentState, string> = {
 const BODY: Record<ConsentState, string> = {
   none: "We couldn't send the request. Enter a parent's or guardian's email and we'll send them a link.",
   pending:
-    "We emailed them a link. Once they approve, your ledger opens and you can start logging. Ask them to check spam if it hasn't arrived.",
+    "We emailed them a link. Once they approve, this page opens your ledger by itself, so you can leave it open. Ask them to check spam if it hasn't arrived.",
   granted: "You're in.",
   declined:
     "We won't store your study data. If that was a mistake, they can approve a new request, or you can ask another parent or guardian.",
@@ -38,6 +38,26 @@ export function ConsentWait({
   const [email, setEmail] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+
+  // Check by itself while waiting. The usual path is: the student goes to
+  // WhatsApp to tell a parent, the parent taps Approve, the student comes back.
+  // Coming back (tab visible again) re-checks at once, and a quiet poll covers a
+  // phone left open on this page. The server redirects on its own once the
+  // database says yes, so a refresh is all it takes.
+  useEffect(() => {
+    if (state !== "pending") return;
+    const check = () => {
+      if (document.visibilityState === "visible") router.refresh();
+    };
+    const id = window.setInterval(check, 20_000);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+    };
+  }, [state, router]);
 
   function send() {
     setMsg(null);

@@ -54,7 +54,7 @@ export default async function SamplePage() {
             shortly.
           </p>
           <div className="mt-7">
-            <ButtonLink href="/login" size="lg">
+            <ButtonLink href="/login?mode=signup" size="lg">
               Start your ledger <ArrowRight size={15} />
             </ButtonLink>
           </div>
@@ -274,7 +274,7 @@ export default async function SamplePage() {
           Log one past paper and you get your first real number today.
         </p>
         <div className="mt-7 flex justify-center">
-          <ButtonLink href="/login" size="lg">
+          <ButtonLink href="/login?mode=signup" size="lg">
             Start your ledger <ArrowRight size={15} />
           </ButtonLink>
         </div>

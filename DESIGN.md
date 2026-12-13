@@ -127,6 +127,23 @@ Radius: `6px` chips/small controls · `9px` inputs/buttons · `13px` cards
 
 ## 5. Decision log
 
+- **2026-12-13** — First run, on a phone (390px), fixed ahead of launch. Walked
+  landing to first score at phone width with a local stand-in for the database.
+  Two departures from the scales above, both for phones only:
+  - **Text fields are 16px on touch screens**, not 13px. iOS Safari zooms the
+    page into any field under 16px and leaves it zoomed, which threw every form
+    in the first run sideways. One unlayered rule in `globals.css` under
+    `(pointer: coarse)`; desktop keeps the 13px scale.
+  - **The dashboard tour docks as a sheet above the tab bar below 640px**, and
+    scrolls its anchor to just under the top bar. Floating beside the anchor, the
+    callout covered the score ring on the first-test step, the one moment the
+    tour exists to show.
+  - Also: the sign-up buttons open the create-account form (they opened Sign in);
+    a sent sign-up shows a "check your inbox" panel with resend; setup says what
+    is still missing under a greyed Continue; the syllabus checklist pins Save to
+    the bottom and has tick all per subject, with 44px rows; the parent-consent
+    page re-checks by itself when the student comes back to it.
+
 - **2026-09-16** — The dashboard's evidence comes back, in two columns
   (founder, on opening their own dashboard: "what the hell happened to the
   dashboard where did all of the stats go", then "add domt make the dashboard
