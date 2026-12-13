@@ -117,6 +117,12 @@ These are verified properties of the current build, not aspirations:
 - Every student can export everything and delete their account unaided.
 - Peer Heatmap already enforces a minimum cohort of three distinct students in
   SQL, so it reports aggregates and not individuals.
+- Launch numbers (0023, 13 December 2026) are counted from rows students
+  already wrote, in SQL, as totals. There is no events table, page-view log or
+  per-student analytics record, for any age, and the admin function returns no
+  identifier. Whether even aggregate counting of a child's own entries is
+  "behavioural monitoring" is part of the open question above; the design keeps
+  the answer cheap to change, because there is nothing stored to delete.
 
 The parts most exposed to a broad reading of 9(3) are the Ledger Score itself,
 Circadian, Mistake DNA and Peer Heatmap. That is the core of the product, which

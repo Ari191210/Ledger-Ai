@@ -48,6 +48,14 @@ export default function PrivacyPage() {
           <li>The text you type into that tool, sent to Anthropic (the maker of Claude, the model we use) to generate a response. Anthropic processes this to return the result to you; see their own privacy documentation for how they handle it on their end.</li>
           <li>A short extract of the answer you were given, along with the tool, subject and topic it related to. We keep this so a later answer can check whether anything was logged against advice you were given before, instead of repeating advice that did not work for you. It is visible only to you, it is never used to train any model, and it is deleted with your account.</li>
         </ul>
+        <p>Feedback you choose to send:</p>
+        <ul>
+          <li>The message you write in the feedback box and the page you sent it from. It is read by the person who builds StudyLedger, without your name or email beside it. You can see and delete what you sent, it is in your export, and it is deleted with your account.</li>
+        </ul>
+        <p>How we tell whether StudyLedger is working:</p>
+        <ul>
+          <li>We count, in totals and never per student, how many accounts have signed up, finished setup, logged something, reached a score, and come back on a later day. Those counts are worked out from the data listed above. Nothing extra is recorded to make them: no page views, no clicks, no time on page.</li>
+        </ul>
       </LegalSection>
 
       <LegalSection title="What we don't collect">

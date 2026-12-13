@@ -127,6 +127,20 @@ Radius: `6px` chips/small controls · `9px` inputs/buttons · `13px` cards
 
 ## 5. Decision log
 
+- **2026-12-13** — Feedback and launch numbers (founder, before the DPS RKP
+  launch: "let's get this a fully working product by tonight and launch").
+  - **Feedback is a popover, not a modal.** A speech-bubble icon in the top bar,
+    styled exactly like the sound and theme buttons beside it, opens a 320px
+    `.u-card` under the bar: a mono `feedback` label, one line saying who reads
+    it, a textarea, a mono characters-left count and a `sm` primary Send. The
+    Send button is the panel's one lime. Nothing behind it is blocked, because
+    feedback is most useful mid-task. Escape or a click outside closes it.
+  - **`/admin` is four numbered cards and no chart.** Weekly active against the
+    launch targets (one lime meter, the panel's accent), the all-time funnel as
+    a table by age band, the day-by-day table, and feedback newest first. Every
+    number is mono and tabular; zero is `--text-3` so a quiet day reads as
+    quiet, per the helicorder principle above. It is not linked from the rail.
+
 - **2026-09-16** — The dashboard's evidence comes back, in two columns
   (founder, on opening their own dashboard: "what the hell happened to the
   dashboard where did all of the stats go", then "add domt make the dashboard

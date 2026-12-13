@@ -4,7 +4,7 @@ import { MFA_GUARDED, mfaRedirect } from "@/lib/auth/mfa";
 import { sessionOwesSecondFactor } from "@/lib/auth/two-factor-check";
 
 // Routes that require a session. Everything else is public.
-const PROTECTED = ["/dashboard", "/tools", "/score", "/settings", "/onboard"];
+const PROTECTED = ["/dashboard", "/tools", "/score", "/settings", "/onboard", "/admin"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

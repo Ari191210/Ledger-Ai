@@ -71,6 +71,9 @@ const MISSING_POLICY_IS_DELIBERATE: Readonly<Record<string, readonly string[]>> 
   // parental_consent_issue / parental_consent_respond. The student can read
   // their own rows to see where their request stands.
   parental_consents: ["insert", "update", "delete"],
+  // 0023. A message sent to the founder stays as it was sent. The student can
+  // read and delete their own, and it is exported and deleted with the account.
+  feedback: ["update"],
 };
 
 /**
@@ -100,6 +103,13 @@ type PolicyState = {
   roles: string[];
   using: string | null;
   check: string | null;
+  /**
+   * AS RESTRICTIVE. Postgres ANDs these with the permissive policies, so one
+   * can only take access away, never grant it. They are kept out of the
+   * "does a policy cover this command with an owner check" questions below,
+   * because they cover nothing on their own: the parental-consent gate is one.
+   */
+  restrictive: boolean;
 };
 
 type Schema = {
@@ -190,7 +200,9 @@ function parseMigrations(files: { name: string; sql: string }[]): Schema {
       // but service_role holds privileges on its tables, so they are outside
       // what this audit guards: the API cannot reach them at all. Recognised
       // by name, not skipped by accident.
-      if (/^(?:alter table|create table(?: if not exists)?|create index[^(]* on|revoke [a-z, ]+ on table|grant [a-z, ]+ on table) private\.\w+/i.test(stmt)) {
+      // 0023's funnel views live there too, for the same reason: the API cannot
+      // serve them, and only the founder's admin_funnel() reads them.
+      if (/^(?:alter table|create table(?: if not exists)?|create (?:or replace )?view|create index[^(]* on|revoke [a-z, ]+ on table|grant [a-z, ]+ on table) private\.\w+/i.test(stmt)) {
         continue;
       }
 
@@ -341,6 +353,7 @@ function parseMigrations(files: { name: string; sql: string }[]): Schema {
           roles: roles ? roles.split(",").map((r) => r.trim().toLowerCase()) : [],
           using: clause(stmt, "using"),
           check: clause(stmt, "with check"),
+          restrictive: /\bas restrictive\b/i.test(stmt),
         });
         continue;
       }
@@ -483,6 +496,7 @@ describe("RLS policy audit of supabase/migrations", () => {
       "ai_advice",
       "ai_invocations",
       "deadlines",
+      "feedback",
       "focus_sessions",
       "habit_logs",
       "habits",
@@ -515,7 +529,7 @@ describe("RLS policy audit of supabase/migrations", () => {
 
     for (const table of userScopedTables) {
       const ownerColumn = schema.ownerColumn.get(table)!;
-      const policies = [...schema.policies.values()].filter((p) => p.table === table);
+      const policies = [...schema.policies.values()].filter((p) => p.table === table && !p.restrictive);
       const deliberatelyMissing = MISSING_POLICY_IS_DELIBERATE[table] ?? [];
 
       for (const command of ALL_COMMANDS) {
@@ -574,6 +588,10 @@ describe("RLS policy audit of supabase/migrations", () => {
       if (policy.roles.includes("anon")) {
         permissive.push(`"${policy.name}" on ${policy.table} names the anon role`);
       }
+      // A restrictive policy only narrows what the owner policies allow, so
+      // its predicate does not have to name the owner (the consent gate does
+      // not). It still may not name anon, checked just above.
+      if (policy.restrictive) continue;
       for (const which of gatingClauses(policy.command)) {
         const expr = which === "using" ? policy.using : policy.check;
         const normalised = (expr ?? "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -616,6 +634,13 @@ const SECURITY_DEFINER_REVIEWED: Readonly<Record<string, { why: string; grantedT
   // migration may not even be applied in production.
   topic_struggle_stats: {
     why: "cohort aggregates for Peer Heatmap, floor of 3 students, no rows returned",
+    grantedTo: ["authenticated"],
+  },
+  // 0023. The founder's launch numbers. Raises for anyone whose auth.users
+  // app_metadata lacks studyledger_admin = true (settable only with the service
+  // role). Returns counts and feedback text; no user id, email or name.
+  admin_funnel: {
+    why: "launch funnel counts for the admin only, checked inside; no identifiers returned",
     grantedTo: ["authenticated"],
   },
 };
