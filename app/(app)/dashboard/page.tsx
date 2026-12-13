@@ -16,6 +16,7 @@ import { isoDateIST, isoDaysAgoIST, dayKeyIST, todayPartsIST, daysInMonthIST, fi
 import { getPyqAttempts, getActivityRange } from "@/lib/study/queries";
 import { getDeadlines } from "@/lib/study/deadlines";
 import { buildWeeklyBriefing, type WeekWindow } from "@/lib/coach";
+import { presetFor } from "@/lib/syllabus/preset";
 
 function Label({ index, children }: { index: string; children: string }) {
   return (
@@ -43,7 +44,7 @@ export default async function DashboardPage({
   // same page twice.
   const [{ tour }, { data: tourProfile }] = await Promise.all([
     searchParams,
-    supabase.from("profiles").select("tour_seen_at").eq("id", uid).maybeSingle(),
+    supabase.from("profiles").select("tour_seen_at, grade, board, stream, target_exam").eq("id", uid).maybeSingle(),
   ]);
   const {
     score,
@@ -339,13 +340,15 @@ export default async function DashboardPage({
               >
                 <div className="flex items-start justify-between">
                   <span className="u-stat-number text-sm text-accent-strong">
-                    {String(f.count).padStart(2, "0")}
+                    {f.kind === "chapter" ? "next" : String(f.count).padStart(2, "0")}
                   </span>
                   <ArrowUpRight size={13} className="text-text-3" />
                 </div>
                 <div className="mt-6">
                   <p className="text-xs font-semibold text-text">{f.topic}</p>
-                  <p className="u-label mt-0.5">{f.subject}</p>
+                  <p className="u-label mt-0.5">
+                    {f.kind === "chapter" ? `${f.subject} · next chapter to cover` : f.subject}
+                  </p>
                 </div>
               </div>
             ))}
@@ -365,7 +368,18 @@ export default async function DashboardPage({
           {syllabusLogged ? (
             <SyllabusCard card={syllabusCard} coveragePct={coveragePct} />
           ) : (
-            <p className="u-mono mt-3 text-2xs text-text-3">no syllabus logged yet</p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <p className="u-mono text-2xs text-text-3">no syllabus logged yet</p>
+              {presetFor(tourProfile) ? (
+                <Link href="/onboard/syllabus" className="u-mono text-2xs text-accent-strong underline">
+                  load the {presetFor(tourProfile)!.label} chapter list
+                </Link>
+              ) : (
+                <Link href="/tools/syllabus" className="u-mono text-2xs text-text-2 underline">
+                  add your topics
+                </Link>
+              )}
+            </div>
           )}
         </section>
       </Reveal>

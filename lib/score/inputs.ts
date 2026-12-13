@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Mistake } from "@/lib/study/types";
 import { computeScore, type ScoreBreakdown, type ScoreInputs } from "./compute";
 import { buildScoreInputs } from "./build-inputs";
+import { nextChapterToFix, type FixNextItem } from "./fix-next";
 import { isoDateIST, hourIST, dayKeyIST } from "@/lib/date";
 import {
   getActivityRange,
@@ -64,7 +65,7 @@ export type DashboardData = {
   /** Accuracy per hour of the day, 24 entries, null where nothing was logged
    *  at that hour. Null is not zero and must not be drawn as zero. */
   hourAccuracy: (number | null)[];
-  fixNext: { subject: string; topic: string; count: number }[];
+  fixNext: FixNextItem[];
   /** Every mistake, all time: the same rows the tiles and Fix Next are built
    *  from. Handed back so the dashboard can do its own counting (due today,
    *  coach windows, repeat patterns) without asking for them a second time. */
@@ -191,14 +192,19 @@ export const getDashboardData = cache(async function getDashboardData(
   }
 
   // ── fix next: open mistakes grouped by subject + topic ──────────────
-  const groups = new Map<string, { subject: string; topic: string; count: number }>();
+  const groups = new Map<string, FixNextItem>();
   for (const m of openMistakes) {
     const key = `${m.subject}::${m.topic}`;
-    const g = groups.get(key) ?? { subject: m.subject, topic: m.topic, count: 0 };
+    const g = groups.get(key) ?? { subject: m.subject, topic: m.topic, count: 0, kind: "mistakes" as const };
     g.count++;
     groups.set(key, g);
   }
-  const fixNext = [...groups.values()].sort((a, b) => b.count - a.count).slice(0, 4);
+  let fixNext = [...groups.values()].sort((a, b) => b.count - a.count).slice(0, 4);
+  // No open mistakes: point at the next chapter instead of an empty card.
+  if (fixNext.length === 0) {
+    const next = nextChapterToFix(syllabus, pyq30);
+    if (next) fixNext = [next];
+  }
 
   // Grouped in listing order, not alphabetically: the student's own sequence
   // is the one they revise in, and reordering it would hide where they stopped.

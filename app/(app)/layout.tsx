@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { consentSatisfied } from "@/lib/consent/server";
 import { IconRail } from "@/components/app-shell/icon-rail";
 import { MobileTabBar } from "@/components/app-shell/mobile-tab-bar";
 import { TopBar } from "@/components/app-shell/top-bar";
@@ -25,6 +26,11 @@ export default async function AppLayout({
     .maybeSingle();
 
   if (!profile?.onboarded_at) redirect("/onboard");
+
+  // Under 18 with no parent's consent yet: the database already hides and
+  // refuses their study data (migration 0022), so send them to the page that
+  // explains why instead of an empty dashboard.
+  if (!(await consentSatisfied(supabase))) redirect("/onboard/consent");
 
   const label = profile.display_name || user.email || "";
   const initial = (label.trim()[0] || "?").toUpperCase();
