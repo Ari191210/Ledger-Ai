@@ -206,7 +206,7 @@ export function HeroScroll() {
           pin, so the only way to reach the primary call to action was to scroll
           roughly two and a half screens first. */}
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <ButtonLink href="/login" size="lg">
+        <ButtonLink href="/login?mode=signup" size="lg">
           Start your ledger <ArrowRight size={15} />
         </ButtonLink>
         <ButtonLink href="/sample" size="lg" variant="secondary">

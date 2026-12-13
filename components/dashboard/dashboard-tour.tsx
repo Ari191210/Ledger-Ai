@@ -142,6 +142,17 @@ const CALLOUT_W = 320;
  */
 const TRAVEL_MS = 380;
 
+/**
+ * Below this width the callout is a sheet docked above the tab bar instead of a
+ * card floating beside its anchor. On a phone the score card is taller than the
+ * space left around it, so the floating card landed on top of the ring, and the
+ * first-test step ("watch what a single real result does to your score") hid
+ * the very number it was talking about.
+ */
+const DOCK_BELOW = 640;
+/** The sticky top bar, which a scrolled-to anchor has to clear. */
+const TOP_BAR = 48;
+
 /** True when the element, or anything it sits inside, does not scroll with the page. */
 function isPinned(el: Element): boolean {
   for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
@@ -235,9 +246,13 @@ export function DashboardTour({
     const fromY = window.scrollY;
     // The icon rail, tab bar and top bar are pinned, so scrolling would not move
     // them: leave the page where it is and point at them in place.
-    const toY = isPinned(el)
-      ? fromY
-      : Math.min(Math.max(0, fromY + r.top + r.height / 2 - window.innerHeight / 2), Math.max(0, maxY));
+    // Docked (phones): the sheet covers the bottom of the screen, so the anchor's
+    // top goes just under the top bar, where its headline figure usually is.
+    const docked = window.innerWidth < DOCK_BELOW;
+    const target = docked
+      ? fromY + r.top - TOP_BAR - GAP
+      : fromY + r.top + r.height / 2 - window.innerHeight / 2;
+    const toY = isPinned(el) ? fromY : Math.min(Math.max(0, target), Math.max(0, maxY));
     const delta = toY - fromY;
     setBox({ top: r.top - delta - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 });
 
@@ -270,7 +285,13 @@ export function DashboardTour({
     };
     window.addEventListener("scroll", onMove, { passive: true });
     window.addEventListener("resize", onMove);
+    // The page itself can change shape under a step: logging the first test
+    // revalidates the dashboard and adds the coach card above the score, which
+    // left the spotlight drawn where the score card used to be.
+    const ro = new ResizeObserver(onMove);
+    ro.observe(document.body);
     return () => {
+      ro.disconnect();
       if (raf) cancelAnimationFrame(raf);
       if (follow) cancelAnimationFrame(follow);
       window.removeEventListener("scroll", onMove);
@@ -379,6 +400,9 @@ export function DashboardTour({
     "mt-1.5 w-full rounded-md border border-border-2 bg-surface-2 px-3 py-2 text-sm text-text outline-none focus:border-accent";
   const vw = window.innerWidth;
   const vh = window.innerHeight;
+  const docked = vw < DOCK_BELOW;
+  // The mobile tab bar is fixed to the bottom; the sheet sits on top of it.
+  const navH = docked ? (findAnchor("nav")?.getBoundingClientRect().height ?? 0) : 0;
 
   let top: number;
   let left: number;
@@ -433,14 +457,26 @@ export function DashboardTour({
         ref={calloutRef}
         tabIndex={-1}
         aria-live="polite"
-        className="u-card absolute w-[320px] max-w-[calc(100vw-24px)] p-4 outline-none"
-        style={{
-          top: 0,
-          left: 0,
-          translate: `${left}px ${top}px`,
-          transition: travel,
-          animation: reduced ? undefined : "reveal-in 0.36s var(--ease-out) both",
-        }}
+        className={cn(
+          "u-card absolute p-4 outline-none",
+          docked ? "max-h-[calc(100dvh-120px)] overflow-y-auto" : "w-[320px] max-w-[calc(100vw-24px)]",
+        )}
+        style={
+          docked
+            ? {
+                left: GAP,
+                right: GAP,
+                bottom: navH + GAP,
+                animation: reduced ? undefined : "reveal-in 0.36s var(--ease-out) both",
+              }
+            : {
+                top: 0,
+                left: 0,
+                translate: `${left}px ${top}px`,
+                transition: travel,
+                animation: reduced ? undefined : "reveal-in 0.36s var(--ease-out) both",
+              }
+        }
       >
         <div className="flex items-center justify-between">
           <span className="u-label">
@@ -523,6 +559,7 @@ export function DashboardTour({
                 <span className="u-label">questions</span>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={1}
                   required
                   value={total}
@@ -534,6 +571,7 @@ export function DashboardTour({
                 <span className="u-label">correct</span>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={0}
                   required
                   value={correct}

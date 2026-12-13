@@ -38,6 +38,16 @@ export function OnboardForm() {
   const minor = isUnder18(dob);
   const ready =
     grade && board && exam && dob && (!needsStream || stream) && (!minor || guardian.trim());
+  // Said under the button while it is greyed out. On a phone the empty field
+  // is often a screen above, and a disabled button with no reason reads as broken.
+  const missing = [
+    !grade && "grade",
+    !board && "board",
+    needsStream && !stream && "stream",
+    !exam && "target exam",
+    !dob && "date of birth",
+    minor && !guardian.trim() && "parent's email",
+  ].filter(Boolean) as string[];
 
   function submit() {
     setErr(null);
@@ -131,6 +141,11 @@ export function OnboardForm() {
       >
         {pending ? "Saving…" : "Continue"}
       </Button>
+      {!ready && missing.length > 0 && (
+        <p className="mt-2 text-center u-mono text-2xs text-text-3" aria-live="polite">
+          still to fill: {missing.join(", ")}
+        </p>
+      )}
     </div>
   );
 }

@@ -416,3 +416,17 @@
   }
 
 }
+
+/* Phones: text fields at 16px. iOS Safari zooms the whole page in when a field
+   under 16px gets focus, and leaves it zoomed after the keyboard closes, so on a
+   phone every 13px field (sign-up, date of birth, the first-test form) threw the
+   layout sideways. Outside @layer on purpose: an unlayered rule beats the
+   `text-sm` utility on the field without touching any call site. Coarse
+   pointers only, so desktop keeps the 13px scale in DESIGN.md. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

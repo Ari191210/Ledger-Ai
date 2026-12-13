@@ -26,6 +26,25 @@ function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  // Set once sign-up succeeds. The form is replaced by a "check your inbox"
+  // panel: it used to flip back to Sign in with an 11px note above the button,
+  // which read as "now sign in", and signing in before confirming fails.
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [resent, setResent] = useState<"idle" | "busy" | "done" | "error">("idle");
+
+  const confirmRedirect = () =>
+    `${location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+
+  async function resend() {
+    if (!sentTo || resent === "busy") return;
+    setResent("busy");
+    const { error } = await createClient().auth.resend({
+      type: "signup",
+      email: sentTo,
+      options: { emailRedirectTo: confirmRedirect() },
+    });
+    setResent(error ? "error" : "done");
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -55,7 +74,7 @@ function LoginForm() {
         email,
         password,
         options: {
-          emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+          emailRedirectTo: confirmRedirect(),
         },
       });
       if (error) {
@@ -63,10 +82,54 @@ function LoginForm() {
         setBusy(false);
         return;
       }
-      setMsg("Check your email to confirm your account, then sign in.");
-      setMode("signin");
+      setSentTo(email);
+      setPassword("");
       setBusy(false);
     }
+  }
+
+  if (sentTo) {
+    return (
+      <div>
+        <div className="mb-8 flex items-center gap-2 lg:hidden">
+          <span className="u-led" />
+          <span className="u-brand text-lg text-text">StudyLedger</span>
+        </div>
+        <span className="u-label">sign up · one more step</span>
+        <h1 className="mt-2 text-xl font-bold text-text">Check your inbox</h1>
+        <p className="mt-2 text-sm leading-relaxed text-text-2">
+          We sent a link to <span className="font-semibold text-text">{sentTo}</span>. Open it
+          on this phone and you go straight to setup. No need to sign in again.
+        </p>
+        <p className="mt-2 text-xs leading-relaxed text-text-3">
+          Not there in a minute? Check spam and promotions.
+        </p>
+        <Button
+          variant="secondary"
+          size="lg"
+          onClick={resend}
+          disabled={resent === "busy" || resent === "done"}
+          className="mt-6 w-full"
+        >
+          {resent === "busy" ? "Sending…" : resent === "done" ? "Sent again" : "Resend the email"}
+        </Button>
+        {resent === "error" && (
+          <p role="alert" className="mt-2 u-mono text-2xs text-negative">
+            Couldn&apos;t resend just now. Wait a minute and try again.
+          </p>
+        )}
+        <button
+          onClick={() => {
+            setSentTo(null);
+            setResent("idle");
+            setMode("signup");
+          }}
+          className="u-tap mt-4 u-mono text-2xs text-text-2 hover:text-text"
+        >
+          Wrong email? Start again
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -157,7 +220,7 @@ function LoginForm() {
           setErr(null);
           setMsg(null);
         }}
-        className="mt-4 u-mono text-2xs text-text-2 hover:text-text"
+        className="u-tap mt-4 u-mono text-2xs text-text-2 hover:text-text"
       >
         {mode === "signin"
           ? "No account? Create one"
