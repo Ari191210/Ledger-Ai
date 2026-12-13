@@ -11,7 +11,7 @@ import {
   streamApplies,
 } from "@/lib/onboarding";
 import { completeOnboarding } from "@/app/onboard/actions";
-import { MIN_AGE } from "@/lib/age";
+import { MIN_AGE, isUnder18 } from "@/lib/age";
 import { todayPartsIST } from "@/lib/date";
 
 // no future dates, and nobody younger than we accept. Built from the IST
@@ -30,12 +30,14 @@ export function OnboardForm() {
   const [stream, setStream] = useState("");
   const [exam, setExam] = useState("");
   const [dob, setDob] = useState("");
+  const [guardian, setGuardian] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   const needsStream = grade && streamApplies(grade);
+  const minor = isUnder18(dob);
   const ready =
-    grade && board && exam && dob && (!needsStream || stream);
+    grade && board && exam && dob && (!needsStream || stream) && (!minor || guardian.trim());
 
   function submit() {
     setErr(null);
@@ -46,6 +48,7 @@ export function OnboardForm() {
         stream: needsStream ? stream : null,
         target_exam: exam,
         date_of_birth: dob,
+        guardian_email: minor ? guardian : undefined,
       });
       if (res?.error) setErr(res.error);
     });
@@ -93,9 +96,29 @@ export function OnboardForm() {
           />
           <span className="mt-1.5 block text-xs leading-relaxed text-text-3">
             India&apos;s data protection law treats under-18s differently, so we have to
-            know. Nothing changes about your account today.
+            know.
           </span>
         </label>
+
+        {minor && (
+          <label className="block">
+            <span className="u-label">parent or guardian&apos;s email</span>
+            <input
+              type="email"
+              required
+              autoComplete="off"
+              value={guardian}
+              onChange={(e) => setGuardian(e.target.value)}
+              placeholder="parent@example.com"
+              className="mt-1.5 w-full rounded-md border border-border-2 bg-surface-2 px-3 py-2 text-sm text-text outline-none focus:border-accent"
+            />
+            <span className="mt-1.5 block text-xs leading-relaxed text-text-3">
+              You&apos;re under 18, so the law needs a parent to say yes before we store
+              your study data. We&apos;ll email them one link. You can start as soon as
+              they approve.
+            </span>
+          </label>
+        )}
       </div>
 
       {err && <p role="alert" className="mt-4 text-xs text-negative">{err}</p>}

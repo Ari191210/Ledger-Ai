@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/nextjs";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { sessionOwesSecondFactor } from "@/lib/auth/two-factor-check";
+import { consentSatisfied } from "@/lib/consent/server";
 import { getPromptSpec, type ToolValues } from "@/lib/tools/prompts";
 import { buildLedgerContext } from "@/lib/ai/ledger-context";
 import { getStudentProfile, buildProfileContext } from "@/lib/ai/profile-context";
@@ -68,6 +69,11 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   if (await sessionOwesSecondFactor(supabase)) {
     return NextResponse.json({ error: "Two-factor code required." }, { status: 401 });
+  }
+  // Text typed into a tool goes to Anthropic, which is processing in the Act's
+  // sense, so it waits for a parent's yes like the rest of the study data.
+  if (!(await consentSatisfied(supabase))) {
+    return NextResponse.json({ error: "A parent needs to approve your account first." }, { status: 403 });
   }
 
   const values = sanitiseValues(spec, body?.values);

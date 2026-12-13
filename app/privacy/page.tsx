@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage label="legal" title="Privacy Policy" updated="1 October 2026">
+    <LegalPage label="legal" title="Privacy Policy" updated="13 December 2026">
       <LegalSection title="What this covers">
         <p>
           This describes what StudyLedger (studyledger.in) collects when you
@@ -107,7 +107,9 @@ export default function PrivacyPage() {
           If you turn on two-factor sign-in, the codes are emailed to you
           through Resend, which receives your email address and the message
           itself and nothing else. We keep only a scrambled form of each code,
-          for ten minutes.
+          for ten minutes. A parent consent request is sent the same way:
+          Resend receives the parent&apos;s address and the message, which
+          shows your email with most of it hidden.
         </p>
       </LegalSection>
 
@@ -141,14 +143,24 @@ export default function PrivacyPage() {
           only back to you.
         </p>
         <p>
-          We want to be straight about where we are rather than claim more than
-          is true. The Act requires verifiable parental consent before
-          processing a child&apos;s data, and the 2025 Rules point to
-          government-backed identity verification as the way to obtain it. That
-          mechanism is not built yet. The compliance date set by the Rules is 14
-          May 2027, and we intend to have it in place before then. Until it is,
-          collecting your date of birth is groundwork, and nothing about how
-          your account works changes because of your age.
+          If you open an account and tell us you are under 18, we ask for a
+          parent&apos;s or guardian&apos;s email and send them a link. Until
+          they approve, your
+          study data is not stored: the database refuses it, not just the
+          website. We keep only your sign-in, your grade, board, stream, exam,
+          date of birth and the parent&apos;s email you gave. A parent can
+          decline, or later withdraw consent from the same link, and your
+          study data is then hidden and nothing new is stored. We keep a
+          record of each answer: when it was given, which version of the
+          notice the parent saw, and their browser&apos;s description of
+          itself. Accounts opened before this was switched on will be asked
+          for a parent&apos;s consent too; we will email those students
+          first. We want to be straight about the limit of this: an email
+          link shows that someone with that inbox said yes, not that they are
+          your parent. The 2025 Rules point to government-backed identity
+          verification for that, which is not built yet; the compliance date
+          they set is 14 May 2027, and we intend to have it in place before
+          then.
         </p>
         <p>
           A parent or guardian can request an export or deletion on a

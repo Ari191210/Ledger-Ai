@@ -65,6 +65,12 @@ const MISSING_POLICY_IS_DELIBERATE: Readonly<Record<string, readonly string[]>> 
   // student acted on it. Deletable (it is their data) but not editable, since
   // an editable record would make the follow-up check meaningless.
   ai_advice: ["update"],
+  // 0022. The consent record is the parent's answer, not the student's. A write
+  // policy here would let a student insert status = 'granted' and consent to
+  // themselves with the anon key, so only the service role writes it, through
+  // parental_consent_issue / parental_consent_respond. The student can read
+  // their own rows to see where their request stands.
+  parental_consents: ["insert", "update", "delete"],
 };
 
 /**

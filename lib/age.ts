@@ -14,7 +14,7 @@ export const MIN_AGE = 8;
 const MAX_AGE = 100;
 
 /** Whole years old today, in IST. `dob` is an ISO date, "2009-04-17". */
-function ageFromDob(dob: string): number | null {
+export function ageFromDob(dob: string): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob);
   if (!m) return null;
 
@@ -38,4 +38,16 @@ export function validateDob(dob: string): { ok: true } | { ok: false; error: str
   if (age < MIN_AGE) return { ok: false, error: "That date of birth looks wrong." };
   if (age > MAX_AGE) return { ok: false, error: "That date of birth looks wrong." };
   return { ok: true };
+}
+
+/** India's DPDP Act line. The database has its own copy of this rule in
+ *  private.consent_satisfied() (migration 0022); the two must agree. */
+export const CONSENT_AGE = 18;
+
+/** Under 18 today, in IST. An unreadable date is not treated as a child here;
+ *  validateDob rejects it before it is ever saved. */
+export function isUnder18(dob: string | null | undefined): boolean {
+  if (!dob) return false;
+  const age = ageFromDob(dob);
+  return age !== null && age < CONSENT_AGE;
 }
